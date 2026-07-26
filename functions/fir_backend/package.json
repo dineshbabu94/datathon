@@ -1,0 +1,9 @@
+{
+  "name": "fir_backend",
+  "version": "1.0.0",
+  "description": "Catalyst Advanced IO Function for KSP FIR Management",
+  "main": "index.js",
+  "dependencies": {
+    "zcatalyst-sdk-node": "^1.0.0"
+  }
+}
