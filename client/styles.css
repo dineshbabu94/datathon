@@ -1,0 +1,451 @@
+/* ==========================================================================
+   KSP Catalyst FIR Platform - Premium Official Government Design Theme
+   ========================================================================== */
+
+:root {
+  --bg-primary: #f4f7f6;
+  --bg-surface: #ffffff;
+  --bg-card: #ffffff;
+  
+  /* Official Karnataka Police Colors */
+  --primary: #0f6c8d; /* Teal Blue */
+  --secondary: #902729; /* Maroon/Crimson Accent */
+  --accent-gold: #c69214; /* Warm Gold */
+  
+  --border-color: #d1dbe0;
+  --text-main: #1a2530;
+  --text-muted: #4e5d6c;
+  --text-dim: #708498;
+
+  --font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  --radius-lg: 4px;
+  --radius-md: 4px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-primary) !important;
+  color: var(--text-main) !important;
+  font-family: var(--font-family) !important;
+  min-height: 100vh;
+  line-height: 1.5;
+  background-image: linear-gradient(180deg, #0f6c8d 0%, #0f6c8d 80px, #f4f7f6 80px);
+  background-repeat: no-repeat;
+}
+
+/* Official Government Watermark Emblem Background */
+body::before {
+  content: "";
+  position: fixed;
+  top: 55%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 600px;
+  height: 600px;
+  background: url('karnataka_seal.png') no-repeat center center;
+  background-size: contain;
+  opacity: 0.08;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.app-container {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* Header Navbar */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  margin-bottom: 24px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+  border-top: 4px solid var(--secondary);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.brand img {
+  display: block;
+  max-width: 55px;
+  max-height: 55px;
+  object-fit: contain;
+}
+
+.brand-text h1 {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--primary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.brand-text p {
+  font-size: 0.8rem;
+  color: var(--secondary);
+  font-weight: 600;
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.system-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(15, 108, 141, 0.08);
+  border: 1px solid rgba(15, 108, 141, 0.2);
+  padding: 6px 12px;
+  border-radius: 2px;
+  font-size: 0.78rem;
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.status-indicator.live {
+  width: 7px;
+  height: 7px;
+  background: var(--accent-gold);
+  border-radius: 50%;
+}
+
+.lang-toggle {
+  display: flex;
+  background: #f1f5f9;
+  border: 1px solid var(--border-color);
+  border-radius: 2px;
+  padding: 2px;
+}
+
+.lang-btn {
+  padding: 5px 12px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-weight: 700;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.lang-btn.active {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.auth-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.user-badge {
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: var(--primary);
+}
+
+/* Authentication Page */
+.auth-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 80vh;
+}
+
+.auth-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-top: 4px solid var(--secondary);
+  border-radius: var(--radius-lg);
+  padding: 40px;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  text-align: center;
+}
+
+.auth-logo {
+  width: 100px;
+  height: 100px;
+  margin: 0 auto 20px;
+  background: url('karnataka_seal.png') no-repeat center center;
+  background-size: contain;
+}
+
+/* Navigation tabs layout fix (prevent vertical stack wraps) */
+.view-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+  margin-bottom: 24px;
+  overflow-x: auto;
+}
+
+.view-tab {
+  flex: 1;
+  padding: 12px 14px;
+  background: #e9eff2;
+  border: 1px solid var(--border-color);
+  border-radius: 0;
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 0.84rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.view-tab.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.view-section {
+  display: none;
+}
+
+.view-section.active {
+  display: block;
+}
+
+/* Layout */
+.main-grid {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 20px;
+}
+
+@media (max-width: 1024px) {
+  .main-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+}
+
+.card-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.95rem;
+  font-weight: 800;
+  margin-bottom: 15px;
+  color: var(--primary);
+  border-bottom: 2px solid var(--primary);
+  padding-bottom: 8px;
+}
+
+.tab-group {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 15px;
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 8px 12px;
+  background: #f1f5f9;
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  font-weight: 700;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.tab-btn.active {
+  background: var(--secondary);
+  border-color: var(--secondary);
+  color: #ffffff;
+}
+
+.search-form {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.query-input {
+  width: 100%;
+  padding: 12px 140px 12px 16px;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: 0;
+  color: var(--text-main);
+  font-size: 0.9rem;
+  font-family: inherit;
+}
+
+.query-input:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.btn-search {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  bottom: 6px;
+  padding: 0 18px;
+  background: var(--primary);
+  border: none;
+  color: #ffffff;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.prompt-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 15px;
+}
+
+.pill {
+  padding: 6px 12px;
+  background: #e9eff2;
+  border: 1px solid var(--border-color);
+  border-radius: 2px;
+  font-size: 0.76rem;
+  color: var(--primary);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pill:hover {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+/* Chat Stream */
+.conversation-stream {
+  background: #f8fafc;
+  border: 1px solid var(--border-color);
+  border-radius: 2px;
+  padding: 16px;
+  max-height: 400px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.chat-message {
+  padding: 12px 16px;
+  border-radius: 2px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.chat-message.user {
+  background: rgba(144, 39, 41, 0.08);
+  border: 1px solid rgba(144, 39, 41, 0.15);
+  align-self: flex-end;
+  max-width: 85%;
+  color: var(--secondary);
+}
+
+.chat-message.bot {
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  align-self: flex-start;
+  max-width: 100%;
+}
+
+.msg-header {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 4px;
+}
+
+.msg-body {
+  white-space: pre-wrap;
+  color: var(--text-main);
+}
+
+/* Network Graph */
+.network-canvas {
+  background: #f8fafc;
+  border: 1px solid var(--border-color);
+  border-radius: 2px;
+  min-height: 380px;
+  padding: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+}
+
+.node-item {
+  padding: 10px 16px;
+  border-radius: 2px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.node-fir { background: rgba(15, 108, 141, 0.08); border: 1px solid var(--primary); color: var(--primary); }
+.node-accused { background: rgba(144, 39, 41, 0.08); border: 1px solid var(--secondary); color: var(--secondary); }
+.node-victim { background: rgba(5, 150, 105, 0.08); border: 1px solid var(--accent-emerald); color: var(--accent-emerald); }
+.node-district { background: rgba(217, 119, 6, 0.08); border: 1px solid var(--accent-gold); color: var(--accent-gold); }
+
+/* Table */
+.fir-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+.fir-table th { padding: 10px 12px; background: #e9eff2; color: var(--primary); font-weight: 700; border-bottom: 1px solid var(--border-color); }
+.fir-table td { padding: 12px; border-bottom: 1px solid var(--border-color); }
+
+.form-group { margin-bottom: 12px; }
+.form-group label { display: block; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 4px; font-weight: 700; }
+.form-control { width: 100%; padding: 8px 12px; background: #ffffff; border: 1px solid var(--border-color); border-radius: 0; color: var(--text-main); font-size: 0.85rem; font-family: inherit; }
+
+.btn-primary { width: 100%; padding: 10px; background: var(--primary); border: none; color: #ffffff; font-weight: 700; cursor: pointer; }
+.btn-secondary { width: 100%; padding: 8px; background: #f8fafc; border: 1px solid var(--border-color); color: var(--text-main); font-weight: 600; cursor: pointer; }
+
+/* Modal */
+.admin-modal {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0,0,0,0.4);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  align-items: center; justify-content: center;
+}
+.admin-modal.active { display: flex; }
+.admin-box { background: #ffffff; border-radius: var(--radius-lg); border-top: 4px solid var(--secondary); padding: 24px; width: 90%; max-width: 550px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); }

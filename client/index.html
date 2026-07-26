@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KSP Crime Intelligence Platform - National Command Center</title>
+  
+  <!-- Fonts, FontAwesome & Chart.js -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Chart.js & Leaflet GIS Map -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  
+  <!-- jsPDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <link rel="stylesheet" href="main.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="tactical-theme">
+
+  <!-- AUTHENTICATION PAGE (Login Screen) -->
+  <div class="auth-page" id="auth-page-container">
+    <div class="auth-wrapper">
+      <div class="auth-card">
+        <div class="auth-logo"></div>
+        <h2 id="lbl-auth-title" style="color: var(--primary); font-weight: 800; font-size: 1.4rem; margin-bottom: 6px;">KSP SCRB Command Portal</h2>
+        <p id="lbl-auth-subtitle" style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 24px;">Crime Intelligence & Predictive Analytics Platform</p>
+        
+        <form onsubmit="handleUserLogin(event)">
+          <div class="form-group" style="text-align: left;">
+            <label id="lbl-auth-user">Officer Username / Email</label>
+            <input type="text" id="login-username" class="form-control" placeholder="officer_8902" required />
+          </div>
+          <div class="form-group" style="text-align: left; margin-bottom: 20px;">
+            <label id="lbl-auth-pass">Secret Password Key</label>
+            <input type="password" id="login-password" class="form-control" placeholder="••••••••" required />
+          </div>
+          <button type="submit" id="btn-auth-signin" class="btn-primary" style="margin-bottom: 12px;">Secure Portal Sign In</button>
+        </form>
+        <p id="lbl-auth-footer" style="font-size: 0.72rem; color: var(--text-dim);">
+          Authorized Access Only. All transactions and database query trails are recorded under the IT Act.
+        </p>
+      </div>
+
+      <!-- SEPARATE QUICK TEST LOGIN BOX (Hackathon Tester Bypass) -->
+      <div class="test-login-card">
+        <div style="font-size: 1.8rem; color: #eab308; margin-bottom: 8px;">
+          <i class="fa-solid fa-bolt-lightning"></i>
+        </div>
+        <h3 style="color: #ffffff; font-weight: 800; font-size: 1.15rem; margin-bottom: 4px;">Hackathon Direct Access</h3>
+        <p style="color: #cbd5e1; font-size: 0.78rem; margin-bottom: 16px;">Instant evaluation access without password entry</p>
+        
+        <button id="btn-test-login" class="btn-test-login" onclick="handleTestLogin()">
+          <i class="fa-solid fa-key" style="margin-right: 6px;"></i> TEST LOGIN
+        </button>
+        <div style="margin-top: 10px; font-size: 0.7rem; color: #94a3b8;">
+          Logs in as Hackathon Tester (No password required)
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP PLATFORM -->
+  <div class="app-container" id="app-platform-container" style="display: none;">
+    
+    <!-- Header Navbar -->
+    <header class="navbar">
+      <div class="brand">
+        <!-- Official Government Seal of Karnataka Logo Banner Image -->
+        <img src="karnataka_seal.png" alt="Karnataka State Logo" style="width: 55px; height: 55px;" />
+        <div class="brand-text">
+          <h1 id="lbl-nav-title">KSP Crime Intelligence Command Center</h1>
+          <p id="lbl-nav-subtitle">State Crime Records Bureau (SCRB) • Karnataka State Police</p>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <div class="system-status" style="display:flex; flex-direction:column; align-items:flex-start; gap:2px;">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span class="status-indicator live"></span>
+            <span class="status-label" id="lbl-nav-status">Data Store Table Active</span>
+          </div>
+          <span id="lbl-last-refreshed" style="font-size:0.68rem; color:var(--text-dim); font-weight:600;">Last Refreshed: Just Now</span>
+        </div>
+
+        <button class="lang-btn" id="btn-refresh-db" style="background: rgba(15, 108, 141, 0.08); color: var(--primary); border: 1px solid var(--primary);" onclick="refreshDatabaseData()">
+          <i class="fa-solid fa-rotate"></i> Refresh Database
+        </button>
+
+        <button class="lang-btn" id="btn-pdf-export" style="background: rgba(14, 116, 144, 0.08); color: var(--primary); border: 1px solid var(--primary);" onclick="exportPDFHistory()">
+          <i class="fa-solid fa-file-pdf"></i> Export History (PDF)
+        </button>
+
+        <div class="lang-toggle">
+          <button class="lang-btn active" id="btn-lang-en" onclick="setLanguage('en')">English</button>
+          <button class="lang-btn" id="btn-lang-kn" onclick="setLanguage('kn')">ಕನ್ನಡ</button>
+        </div>
+
+        <div class="auth-box">
+          <i class="fa-solid fa-user-shield" style="color: var(--primary);"></i>
+          <span class="user-badge" id="user-display">Officer User (ID: KSP-8902)</span>
+          <button class="lang-btn" id="btn-logout" style="background: rgba(220, 38, 38, 0.08); color: var(--accent-rose); border: 1px solid var(--accent-rose);" onclick="handleUserLogout()">
+            <i class="fa-solid fa-sign-out-alt"></i> Logout
+          </button>
+          <button class="lang-btn" id="btn-admin-settings" style="background: rgba(14, 116, 144, 0.08);" onclick="openAdminModal()">
+            <i class="fa-solid fa-gear"></i> Admin settings
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Tactical Navigation Tabs -->
+    <div class="view-tabs">
+      <button class="view-tab active" id="vtab-ai" onclick="switchView('ai')">
+        <i class="fa-solid fa-robot"></i> Conversational AI & Criminology
+      </button>
+      <button class="view-tab" id="vtab-dispatch" onclick="switchView('dispatch')">
+        <i class="fa-solid fa-truck-medical"></i> Live Patrol Unit Dispatch Optimizer
+      </button>
+      <button class="view-tab" id="vtab-mo-matcher" onclick="switchView('mo-matcher')">
+        <i class="fa-solid fa-fingerprint"></i> Criminological MO Signature Matcher
+      </button>
+      <button class="view-tab" id="vtab-dashboard" onclick="switchView('dashboard')">
+        <i class="fa-solid fa-chart-column"></i> Analytical Dashboard
+      </button>
+      <button class="view-tab" id="vtab-network" onclick="switchView('network')">
+        <i class="fa-solid fa-diagram-project"></i> Criminal Link Network Analysis
+      </button>
+      <button class="view-tab" id="vtab-predictive" onclick="switchView('predictive')">
+        <i class="fa-solid fa-chart-line"></i> Spatiotemporal Hotspots
+      </button>
+      <button class="view-tab" id="vtab-datastore" onclick="switchView('datastore')">
+        <i class="fa-solid fa-database"></i> Live Data Store & Register
+      </button>
+      <button class="view-tab" id="vtab-zcsql" onclick="switchView('zcsql')">
+        <i class="fa-solid fa-terminal"></i> ZCQL Query Console
+      </button>
+    </div>
+
+    <!-- VIEW 1: Conversational AI & Criminology -->
+    <div class="view-section active" id="view-ai">
+      <div class="main-grid">
+        <main class="content-left">
+          <section class="card">
+            <div class="card-title">
+              <span id="lbl-ai-title"><i class="fa-solid fa-brain"></i> Multilingual AI Crime Intelligence Assistant</span>
+            </div>
+
+            <div class="search-form">
+              <input type="text" id="query-input" class="query-input" placeholder="Ask anything in English or Kannada (e.g., Analyze cyber crime trends & repeat offenders)..." />
+              <button class="btn-search" id="btn-submit-query" onclick="executeAIQuery()">
+                <i class="fa-solid fa-paper-plane"></i> Query AI
+              </button>
+            </div>
+
+            <div class="prompt-pills">
+              <span class="pill" id="pill-cyber" onclick="setQuickQuery('Analyze cyber crime trends and repeat offender networks in Bengaluru Urban')">Cyber Crime Networks</span>
+              <span class="pill" id="pill-kannada" onclick="setQuickQuery('ಬೆಂಗಳೂರಿನಲ್ಲಿ ಸೈಬರ್ ಅಪರಾಧ ಮತ್ತು ಮನೆ ಕಳವು ವಿಶ್ಲೇಷಣೆ')">ಕನ್ನಡ ವಿಶ್ಲೇಷಣೆ (Kannada)</span>
+              <span class="pill" id="pill-rag" onclick="setQuickQuery('What are the legal guidelines for registering a Zero FIR under Section 154 CrPC?')">Zero FIR Rules (RAG)</span>
+            </div>
+
+            <div class="conversation-stream" id="conversation-stream">
+              <div class="chat-message bot">
+                <div class="msg-header" id="lbl-chat-header"><i class="fa-solid fa-shield-halved"></i> KSP Crime Intelligence Assistant</div>
+                <div class="msg-body" id="lbl-chat-welcome">Welcome Officer. I am connected live to the 1 Lakh FIR dataset. Ask any question regarding FIRs, behavioral profiling, or sociological crime insights.</div>
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <aside class="content-right">
+          <section class="card">
+            <div class="card-title">
+              <span id="lbl-socio-title"><i class="fa-solid fa-chart-pie" style="color: var(--accent-emerald);"></i> Sociological Insights</span>
+            </div>
+            <div style="font-size: 0.86rem; color: var(--text-muted);" id="lbl-socio-body">
+              <p style="margin-bottom: 10px;"><strong>• Urban Density Correlation:</strong> High correlation between rapid commercial expansion and digital financial fraud in Bengaluru IT corridors.</p>
+              <p style="margin-bottom: 10px;"><strong>• Modus Operandi (MO):</strong> Utility bill scams represents 45% of active cyber FIRs.</p>
+              <p><strong>• Re-offender Risk:</strong> Repeat theft offenders identified across Bengaluru-Mysuru transport corridors.</p>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </div>
+
+    <!-- NEW VIEW: Live Patrol Unit Dispatch Optimizer -->
+    <div class="view-section" id="view-dispatch">
+      <div class="main-grid">
+        <main class="content-left">
+          <section class="card">
+            <div class="card-title">
+              <span><i class="fa-solid fa-truck-medical" style="color:var(--accent-rose);"></i> Live Police Beat Patrol Unit Dispatch Simulator</span>
+              <button class="btn-primary" style="width:auto; padding:6px 14px;" onclick="simulatePatrolDispatch()"><i class="fa-solid fa-location-arrow"></i> Dispatch Nearest Unit</button>
+            </div>
+            <div id="dispatch-console" style="background:#f8fafc; border:1px solid var(--border-color); border-radius:4px; padding:20px; min-height:350px;">
+              <h4 style="color:var(--primary); font-size:1rem; margin-bottom:10px;"><i class="fa-solid fa-shield"></i> Active Patrol Units Monitoring (Bengaluru Urban Zone)</h4>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:20px;">
+                <div style="background:#ffffff; border:1px solid var(--border-color); padding:14px; border-radius:4px;">
+                  <strong style="color:var(--primary);">Patrol Unit BLR-102 (MG Road)</strong>
+                  <p style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">Status: <span style="color:green; font-weight:700;">ON PATROL</span> | Speed: 32 km/h</p>
+                  <p style="font-size:0.78rem; color:var(--text-dim);">Assigned Beat: Sector 4 (Commercial Corridor)</p>
+                </div>
+                <div style="background:#ffffff; border:1px solid var(--border-color); padding:14px; border-radius:4px;">
+                  <strong style="color:var(--primary);">Patrol Unit BLR-204 (HSR Layout)</strong>
+                  <p style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">Status: <span style="color:orange; font-weight:700;">RESPONDING TO CALL</span> | ETA: 4 Mins</p>
+                  <p style="font-size:0.78rem; color:var(--text-dim);">Assigned Beat: Sector 1 Night Patrol</p>
+                </div>
+              </div>
+              <div id="dispatch-output" style="background:#ffffff; border:1px solid var(--border-color); padding:16px; border-radius:4px; font-size:0.85rem; font-family:monospace;">
+                Click "Dispatch Nearest Unit" to trigger AI dynamic route optimization...
+              </div>
+            </div>
+          </section>
+        </main>
+        <aside class="content-right">
+          <section class="card">
+            <div class="card-title"><span><i class="fa-solid fa-tower-broadcast"></i> Tactical Telemetry</span></div>
+            <div style="font-size:0.84rem; color:var(--text-muted);">
+              <p style="margin-bottom:8px;"><strong>Active Beat Patrols:</strong> 42 Units</p>
+              <p style="margin-bottom:8px;"><strong>Avg Response Time:</strong> 5.4 Mins</p>
+              <p><strong>AI Dispatch Accuracy:</strong> 94.2%</p>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </div>
+
+    <!-- NEW VIEW: Criminological MO Signature Matcher -->
+    <div class="view-section" id="view-mo-matcher">
+      <div class="main-grid">
+        <main class="content-left">
+          <section class="card">
+            <div class="card-title">
+              <span><i class="fa-solid fa-fingerprint" style="color:var(--secondary);"></i> Criminological MO Signature Pattern Matcher</span>
+            </div>
+            <div style="margin-bottom:20px;">
+              <div class="form-group">
+                <label>Enter Crime Scene Signature / Modus Operandi (MO) Description</label>
+                <textarea id="mo-input" class="form-control" rows="3" placeholder="e.g. Offender uses hydraulic wire cutters to bypass commercial shutters between 2 AM and 4 AM..."></textarea>
+              </div>
+              <button class="btn-primary" onclick="runMOMatchingEngine()"><i class="fa-solid fa-magnifying-glass"></i> Match MO Signatures Across 1 Lakh Dataset</button>
+            </div>
+
+            <div id="mo-results-container" style="background:#f8fafc; border:1px solid var(--border-color); padding:16px; border-radius:4px; font-size:0.85rem;">
+              <p style="color:var(--text-muted); text-align:center;">Enter crime scene signatures above to find matching repeat offender patterns.</p>
+            </div>
+          </section>
+        </main>
+        <aside class="content-right">
+          <section class="card">
+            <div class="card-title"><span><i class="fa-solid fa-database"></i> MO Index Stats</span></div>
+            <div style="font-size:0.84rem; color:var(--text-muted);">
+              <p style="margin-bottom:8px;"><strong>Indexed Signatures:</strong> 100,000 FIRs</p>
+              <p style="margin-bottom:8px;"><strong>Repeat Criminal MOs:</strong> 1,240 Identified</p>
+              <p><strong>Pattern Similarity Threshold:</strong> 85%</p>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </div>
+
+    <!-- VIEW 2: Dashboard Analytical Plots -->
+    <div class="view-section" id="view-dashboard">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px;">
+        <div class="card" style="margin-bottom: 0; padding: 18px; text-align: center; border-left: 4px solid var(--primary);">
+          <p id="lbl-dash-size" style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Total FIR Database Size</p>
+          <h2 style="font-size: 2rem; color: var(--text-main); margin-top: 8px;" id="lbl-dash-size-val">0</h2>
+        </div>
+        <div class="card" style="margin-bottom: 0; padding: 18px; text-align: center; border-left: 4px solid var(--accent-rose);">
+          <p id="lbl-dash-hotspots" style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Active Hotspots</p>
+          <h2 style="font-size: 2rem; color: var(--text-main); margin-top: 8px;" id="lbl-dash-hotspots-val">0 Red Zones</h2>
+        </div>
+        <div class="card" style="margin-bottom: 0; padding: 18px; text-align: center; border-left: 4px solid var(--accent-gold);">
+          <p id="lbl-dash-mule" style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Mule Accounts Flagged</p>
+          <h2 style="font-size: 2rem; color: var(--text-main); margin-top: 8px;" id="lbl-dash-mule-val">0</h2>
+        </div>
+        <div class="card" style="margin-bottom: 0; padding: 18px; text-align: center; border-left: 4px solid var(--accent-purple);">
+          <p id="lbl-dash-pred" style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">AI Predictive Risk</p>
+          <h2 style="font-size: 2rem; color: var(--text-main); margin-top: 8px;" id="lbl-dash-pred-val">0.0% Acc.</h2>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
+        <div class="card">
+          <div class="card-title"><span id="lbl-chart-categories"><i class="fa-solid fa-chart-bar"></i> Crime Categories Distribution</span></div>
+          <div style="height: 300px; position: relative;"><canvas id="crimeDistributionChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span id="lbl-chart-temporal"><i class="fa-solid fa-chart-line"></i> Temporal Crime Trends (2026 Monthly)</span></div>
+          <div style="height: 300px; position: relative;"><canvas id="temporalTrendChart"></canvas></div>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1.3fr; gap: 24px;">
+        <div class="card">
+          <div class="card-title"><span id="lbl-chart-doughnut"><i class="fa-solid fa-chart-pie"></i> District-wise Crime Share</span></div>
+          <div style="height: 300px; position: relative;"><canvas id="districtShareChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span id="lbl-chart-radar"><i class="fa-solid fa-magnifying-glass-chart"></i> Sociological Correlation Factors</span></div>
+          <div style="height: 300px; position: relative;"><canvas id="sociologicalCorrelationChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 3: Link Analysis Network -->
+    <div class="view-section" id="view-network">
+      <section class="card">
+        <div class="card-title">
+          <span id="lbl-net-title"><i class="fa-solid fa-diagram-project"></i> Criminal Link Network Analysis</span>
+          <button class="btn-secondary" id="btn-net-refresh" style="width: auto; padding: 6px 16px;" onclick="loadNetworkGraph()"><i class="fa-solid fa-rotate"></i> Refresh Network</button>
+        </div>
+        <div class="network-canvas" id="network-canvas"></div>
+      </section>
+    </div>
+
+    <!-- VIEW 4: Geospatial GIS Map -->
+    <div class="view-section" id="view-predictive">
+      <div class="main-grid">
+        <main class="content-left">
+          <section class="card">
+            <div class="card-title">
+              <span id="lbl-map-title"><i class="fa-solid fa-map-location-dot"></i> Interactive Geospatial Hotspot GIS Map</span>
+              <div style="display:flex; gap:8px;">
+                <button class="lang-btn active" onclick="filterSpatiotemporalHotspots('all')">All Shifts</button>
+                <button class="lang-btn" onclick="filterSpatiotemporalHotspots('day')">Day Peak</button>
+                <button class="lang-btn" onclick="filterSpatiotemporalHotspots('night')">Night Shift</button>
+              </div>
+            </div>
+            <div id="gis-map" style="height: 480px; border-radius: var(--radius-md); border: 1px solid var(--border-color); background: #f8fafc; margin-bottom: 20px;"></div>
+            <div id="hotspot-container"></div>
+          </section>
+        </main>
+        <aside class="content-right">
+          <section class="card">
+            <div class="card-title"><span id="lbl-trend-title"><i class="fa-solid fa-triangle-exclamation"></i> Emerging Trend Alert</span></div>
+            <div style="background: rgba(220, 38, 38, 0.06); border: 1px solid var(--accent-rose); border-radius: 10px; padding: 16px;">
+              <h4 id="lbl-trend-header" style="color: var(--accent-rose); font-size: 0.95rem; margin-bottom: 6px;"><i class="fa-solid fa-bell"></i> Cyber Fraud Pulse Alert</h4>
+              <p id="lbl-trend-body" style="font-size: 0.84rem; color: var(--text-muted);">
+                Visual indicator pulsing in Bengaluru Urban. Cyber crime category spiked by +35% above historical baseline.
+              </p>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </div>
+
+    <!-- VIEW 5: Live Database & CRUD -->
+    <div class="view-section" id="view-datastore">
+      <div class="main-grid">
+        <main class="content-left">
+          <section class="card">
+            <div class="card-title">
+              <span id="lbl-ds-title"><i class="fa-solid fa-table-list"></i> FIR Master Database</span>
+              <span class="status-tag status-investigation" id="total-count-tag">Loading...</span>
+            </div>
+            <div class="table-responsive">
+              <table class="fir-table">
+                <thead>
+                  <tr id="lbl-ds-table-headers">
+                    <th>FIR Number</th>
+                    <th>District</th>
+                    <th>Crime Category</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Accused & Aadhaar</th>
+                    <th>Victim</th>
+                    <th>Modus Operandi (MO Signature)</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody id="fir-table-body"></tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+        <aside class="content-right">
+          <section class="card">
+            <div class="card-title"><span id="lbl-reg-title"><i class="fa-solid fa-file-circle-plus"></i> Register FIR</span></div>
+            <form id="fir-entry-form" onsubmit="handleNewFIR(event)">
+              <div class="form-group"><label id="lbl-reg-fir-num">FIR Number</label><input type="text" id="input-fir-num" class="form-control" placeholder="FIR/2026/BLR/9901" required /></div>
+              <div class="form-group">
+                <label id="lbl-reg-district">District / Area</label>
+                <select id="input-district" class="form-control" required>
+                  <option value="Bengaluru MG Road">Bengaluru MG Road</option>
+                  <option value="Bengaluru HSR Layout">Bengaluru HSR Layout</option>
+                  <option value="Bengaluru Indiranagar">Bengaluru Indiranagar</option>
+                </select>
+              </div>
+              <div class="form-group"><label id="lbl-reg-category">Crime Category</label><input type="text" id="input-crime" class="form-control" placeholder="Cyber Fraud" required /></div>
+              <div class="form-group"><label id="lbl-reg-accused">Accused Person(s)</label><input type="text" id="input-accused" class="form-control" placeholder="Accused Name" required /></div>
+              <div class="form-group"><label id="lbl-reg-aadhaar">Accused 12-Digit Aadhaar ID</label><input type="text" id="input-aadhaar" class="form-control" placeholder="8942 1092 3401" required /></div>
+              <div class="form-group"><label id="lbl-reg-victim">Victim / Complainant</label><input type="text" id="input-victim" class="form-control" placeholder="Complainant Name" required /></div>
+              <div class="form-group"><label id="lbl-reg-mo">Criminological Modus Operandi (MO)</label><input type="text" id="input-mo" class="form-control" placeholder="Offender targets senior citizens via WhatsApp APK" required /></div>
+              <div class="form-group"><label id="lbl-reg-desc">Description</label><textarea id="input-desc" class="form-control" rows="3"></textarea></div>
+              <button type="submit" id="btn-reg-save" class="btn-primary"><i class="fa-solid fa-database"></i> Save to Database</button>
+            </form>
+          </section>
+        </aside>
+      </div>
+    </div>
+
+    <!-- VIEW 8: ZCQL Query Console -->
+    <div class="view-section" id="view-zcsql">
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-title">
+          <span><i class="fa-solid fa-terminal" style="color:var(--primary);"></i> Zoho Catalyst ZCQL Console Query Interface</span>
+        </div>
+        <p style="font-size:0.83rem; color:var(--text-muted); margin-bottom:16px;">
+          Execute live ZCQL query statements against your Catalyst Cloud Data Store table <code>firs</code>.
+        </p>
+
+        <div style="margin-bottom:16px;">
+          <textarea id="zcsql-query-input" class="form-control" rows="3" style="font-family:monospace; font-size:0.9rem; background:#1e293b; color:#38bdf8;">SELECT * FROM firs</textarea>
+        </div>
+
+        <div style="display:flex; gap:12px; align-items:center; margin-bottom:20px;">
+          <button class="btn-primary" style="width:auto; padding:8px 20px;" onclick="runCustomZCQLQuery()"><i class="fa-solid fa-play"></i> Execute Query</button>
+          <button class="btn-secondary" style="width:auto; padding:8px 16px;" onclick="document.getElementById('zcsql-query-input').value = 'SELECT fir_number, crime_type, district, fir_date, status, accused FROM firs'">Sample Query</button>
+          <span id="zcsql-status-tag" style="font-size:0.8rem; font-weight:700; color:var(--text-dim);">Ready</span>
+        </div>
+
+        <div id="zcsql-output-container" style="overflow-x:auto;">
+          <p style="font-size:0.85rem; color:var(--text-dim); text-align:center; padding:20px;">Click "Execute Query" to run ZCQL on Catalyst Cloud Data Store.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SEEDING PROGRESS MODAL -->
+  <div class="admin-modal" id="seed-modal">
+    <div class="admin-box" style="text-align: center; position:relative;">
+      <button class="lang-btn" style="position:absolute; right:10px; top:10px;" onclick="closeSeedModal()"><i class="fa-solid fa-xmark"></i></button>
+      <h3 style="color:var(--primary); font-size:1.1rem; margin-bottom:12px;"><i class="fa-solid fa-cloud-arrow-up"></i> Catalyst Data Store Seeding Engine</h3>
+      <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:20px;">Populating records into Catalyst Cloud Data Store table <strong>`firs`</strong>...</p>
+      
+      <div style="background:#e2e8f0; height:22px; border-radius:11px; overflow:hidden; margin-bottom:14px; position:relative; border:1px solid var(--border-color);">
+        <div id="seed-progress-bar" style="background:linear-gradient(90deg, var(--primary), var(--secondary)); height:100%; width:0%; transition: width 0.3s ease;"></div>
+        <span id="seed-progress-text" style="position:absolute; top:2px; left:50%; transform:translateX(-50%); font-size:0.75rem; font-weight:800; color:#1e293b;">0%</span>
+      </div>
+
+      <p id="seed-status-msg" style="font-size:0.82rem; font-weight:700; color:var(--primary);">Initializing Seeding Engine...</p>
+    </div>
+  </div>
+
+  <!-- ADMIN CONFIGURATION MODAL -->
+  <div class="admin-modal" id="admin-modal">
+    <div class="admin-box">
+      <div class="card-title">
+        <span id="lbl-admin-title"><i class="fa-solid fa-sliders"></i> System Administrator Control Console</span>
+        <button class="lang-btn" onclick="closeAdminModal()"><i class="fa-solid fa-xmark"></i> Close</button>
+      </div>
+
+      <h4 id="lbl-admin-manage" style="font-size: 0.85rem; color: var(--primary); text-transform: uppercase; margin-bottom: 12px;"><i class="fa-solid fa-users-gear"></i> Manage Officers Access Profiles</h4>
+      
+      <div style="max-height: 180px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: 6px; padding: 10px; margin-bottom: 16px;">
+        <table style="width:100%; font-size:0.8rem; border-collapse:collapse;" id="admin-users-table">
+          <thead>
+            <tr style="background:#f1f5f9; text-align:left;" id="lbl-admin-table-headers">
+              <th style="padding:6px;">Officer Badge</th>
+              <th style="padding:6px;">Profile Role</th>
+              <th style="padding:6px; text-align:center;">Action</th>
+            </tr>
+          </thead>
+          <tbody id="admin-users-tbody"></tbody>
+        </table>
+      </div>
+
+      <div style="background:#f8fafc; border: 1px solid var(--border-color); border-radius: 8px; padding: 12px; margin-bottom: 16px;">
+        <h5 id="lbl-admin-add-title" style="font-size:0.8rem; font-weight:700; margin-bottom:8px;">Add New Officer Account</h5>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="admin-new-username" class="form-control" placeholder="officer_1012" style="padding:6px;" />
+          <select id="admin-new-role" class="form-control" style="padding:6px; width:160px;">
+            <option value="Investigating Officer">Investigating Officer</option>
+            <option value="SCRB Analyst">SCRB Analyst</option>
+            <option value="System Admin">System Admin</option>
+          </select>
+          <button class="btn-primary" id="btn-admin-add" style="width:auto; padding:6px 14px;" onclick="addNewOfficerAccount()">Add</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label id="lbl-admin-glm">Active QuickML Model Endpoint</label>
+        <input type="text" id="admin-glm-url" class="form-control" value="https://api.catalyst.zoho.in/quickml/v1/project/54161000000013024/glm/chat" />
+      </div>
+
+      <div class="form-group">
+        <label id="lbl-admin-org">Catalyst Organization ID</label>
+        <input type="text" id="admin-org-id" class="form-control" value="60079190393" />
+      </div>
+
+      <button class="btn-primary" id="btn-admin-save" onclick="saveAdminConfig()">Apply Security Settings</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
