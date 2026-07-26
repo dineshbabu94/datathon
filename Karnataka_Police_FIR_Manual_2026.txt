@@ -1,0 +1,27 @@
+KARNATAKA STATE POLICE (KSP) - FIR REGISTRATION & INVESTIGATION MANUAL 2026
+Document ID: DOC-KSP-2026-REG-01
+Catalyst Organization ID: CATALYST-ORG-8001
+
+1. STATUTORY PROVISIONS & CRPC CODE
+1.1 Registration of First Information Report (FIR):
+Under Section 154 of the Code of Criminal Procedure (CrPC), 1973, when information relating to the commission of a cognizable offense is given orally or in writing to an officer in charge of a police station, it must be recorded in writing and read over to the informant.
+
+1.2 Mandate of Zero FIR:
+Any police station across the state of Karnataka is legally obligated to register a 'Zero FIR' upon receiving information about a cognizable crime, regardless of territorial jurisdiction. The Zero FIR must be assigned a number '0' and transferred within 24 hours to the jurisdictional police station for official investigation.
+
+2. E-FIR & ONLINE PORTAL GUIDELINES
+2.1 Eligible Crime Categories for E-FIR:
+- Online Financial Frauds / Cyber Crimes up to INR 5,000,000.
+- Motor Vehicle Theft (where no physical violence occurred).
+- Loss of Personal Documents and Minor Larceny.
+
+2.2 Verification Process:
+E-FIRs filed via the KSP Portal or Citizen Mobile App undergo automated OTP validation against Aadhaar / DigiLocker credentials before being dispatched to the relevant station.
+
+3. INVESTIGATION & CHARGESHEET TIMELINES
+3.1 Timeframe for Chargesheet Filing:
+- Standard Cognizable Offenses: 60 Days from the date of FIR registration.
+- Major Offenses (Punishable by Death, Life Imprisonment, or Imprisonment >= 10 Years): 90 Days.
+
+3.2 Final Report Submission:
+Upon completion of investigation, the Investigating Officer (IO) must submit a Final Report (Closure Report or Chargesheet) to the jurisdictional Magistrate under Section 173 CrPC.

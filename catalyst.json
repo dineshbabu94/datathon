@@ -1,0 +1,13 @@
+{
+  "name": "Project-Rainfall",
+  "functions": {
+    "targets": [
+      "fir_backend"
+    ],
+    "ignore": [],
+    "source": "functions"
+  },
+  "client": {
+    "source": "client"
+  }
+}
